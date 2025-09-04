@@ -1,0 +1,50 @@
+-- Create database if not exists
+CREATE DATABASE IF NOT EXISTS pfa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Use the database
+USE pfa;
+
+-- Disable foreign key checks temporarily
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Drop tables if they exist (in reverse order of dependencies)
+DROP TABLE IF EXISTS article_commande;
+DROP TABLE IF EXISTS commande;
+DROP TABLE IF EXISTS article;
+
+-- Create article table
+CREATE TABLE article (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    description TEXT,
+    prix DECIMAL(10, 2) NOT NULL,
+    quantite_en_stock INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Create commande table
+CREATE TABLE commande (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    date_commande TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    statut VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Create article_commande junction table
+CREATE TABLE article_commande (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    commande_id BIGINT NOT NULL,
+    article_id BIGINT NOT NULL,
+    quantite INT NOT NULL,
+    prix_unitaire DECIMAL(10, 2) NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_article_commande_commande FOREIGN KEY (commande_id) REFERENCES commande (id) ON DELETE CASCADE,
+    CONSTRAINT fk_article_commande_article FOREIGN KEY (article_id) REFERENCES article (id) ON DELETE CASCADE,
+    CONSTRAINT uc_article_commande UNIQUE (commande_id, article_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Re-enable foreign key checks
+SET FOREIGN_KEY_CHECKS = 1;
